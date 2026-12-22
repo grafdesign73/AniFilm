@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>АнимеКино — фильтры + категории</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ===== Сброс стилей ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Montserrat Alternates', sans-serif;
+      background-color: #0d0d0d;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== Шапка ===== */
+    .header {
+      width: 100%;
+      height: 110px;
+      background-color: #691111;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+      transition: box-shadow 0.3s ease;
+      position: relative;
+      z-index: 10;
+      animation: slideDown 0.6s ease-out;
+    }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      height: 60px;
+      transition: transform 0.3s ease;
+    }
+
+    .logo img {
+      max-height: 100%;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
+      transition: transform 0.3s ease;
+    }
+
+    .logo:hover img { transform: scale(1.05); }
+
+    .menu {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      height: 100%;
+    }
+
+    .menu-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.3px;
+      transition: color 0.25s ease, transform 0.25s ease;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0.25rem 0;
+      position: relative;
+    }
+
+    .menu-item svg {
+      width: 26px;
+      height: 26px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.25s ease, transform 0.25s ease;
+      margin-bottom: 5px;
+    }
+
+    .menu-item span {
+      font-size: 0.75rem;
+      font-weight: 500;
+      transition: color 0.25s ease, transform 0.25s ease;
+    }
+
+    .menu-item:hover svg { stroke: #ffd966; transform: translateY(-2px); }
+    .menu-item:hover span { color: #ffd966; transform: translateY(-1px); }
+    .menu-item:hover { transform: translateY(-2px); }
+    .menu-item:active { transform: scale(0.95); }
+
+    .search-form {
+      display: flex;
+      align-items: center;
+      background-color: rgba(255, 255, 255, 0.15);
+      border-radius: 40px;
+      padding: 0.25rem 0.6rem 0.25rem 1rem;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      border: 1px solid transparent;
+      margin-left: 0.5rem;
+    }
+
+    .search-form:hover,
+    .search-form:focus-within {
+      background-color: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 0 3px rgba(255, 215, 102, 0.2);
+    }
+
+    .search-form input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #ffffff;
+      font-family: 'Montserrat Alternates', sans-serif;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.3rem;
+      width: 150px;
+      transition: width 0.3s ease;
+    }
+
+    .search-form input::placeholder { color: rgba(255, 255, 255, 0.7); }
+    .search-form input:focus { width: 190px; }
+
+    .search-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.3rem;
+      border-radius: 50%;
+      transition: background-color 0.25s ease, transform 0.25s ease;
+    }
+
+    .search-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: #ffffff;
+      stroke-width: 2;
+      fill: none;
+      transition: stroke 0.25s ease, transform 0.25s ease;
+    }
+
+    .search-btn:hover svg { stroke: #ffd966; transform: scale(1.1); }
+    .search-btn:hover { background-color: rgba(255, 255, 255, 0.1); }
+    .search-btn:active { transform: scale(0.9); }
+
+    /* ===== ПЕРВЫЙ ЭКРАН ===== */
+    .hero {
+      position: relative;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 0 1rem;
+      overflow: hidden;
+    }
+
+    .slider {
+      position: relative;
+      width: calc(100% - 240px);
+      max-width: 1600px;
+      margin: 0 auto;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.75);
+      animation: heroFadeIn 0.9s ease-out 0.2s both;
+    }
+
+    @keyframes heroFadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    .slider-track {
+      display: flex;
+      transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
+      will-change: transform;
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      width: 100%;
+      position: relative;
+    }
+
+    .slide img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .slide::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(0, 0, 0, 0.55) 0%,
+        rgba(0, 0, 0, 0.15) 45%,
+        rgba(0, 0, 0, 0) 70%
+      );
+      pointer-events: none;
+    }
+
+    .hero-caption {
+      position: absolute;
+      top: 22%;
+      right: 6%;
+      left: auto;
+      transform: none;
+      max-width: 52%;
+      color: #ffffff;
+      font-family: 'Montserrat Alternates', sans-serif;
+      font-weight: 600;
+      font-size: clamp(1.4rem, 3vw, 2.6rem);
+      line-height: 1.25;
+      text-align: right;
+      text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95), 0 2px 6px rgba(0, 0, 0, 0.9);
+      z-index: 3;
+      pointer-events: none;
+      animation: captionFadeIn 0.8s ease-out 0.4s both;
+    }
+
+    @keyframes captionFadeIn {
+      from { opacity: 0; transform: translateX(40px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .slider-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: none;
+      background-color: rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 5;
+      backdrop-filter: blur(4px);
+      transition: background-color 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
+      opacity: 0.85;
+    }
+
+    .slider-btn svg {
+      width: 24px;
+      height: 24px;
+      stroke: #ffffff;
+      stroke-width: 2.4;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .slider-btn:hover {
+      background-color: #691111;
+      opacity: 1;
+      transform: translateY(-50%) scale(1.08);
+    }
+
+    .slider-btn:active { transform: translateY(-50%) scale(0.95); }
+
+    .slider-btn.prev { left: 20px; }
+    .slider-btn.next { right: 20px; }
+
+    .slider-dots {
+      position: absolute;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 10px;
+      z-index: 5;
+    }
+
+    .slider-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      background-color: transparent;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.3s ease, transform 0.3s ease, width 0.3s ease;
+    }
+
+    .slider-dot:hover { transform: scale(1.2); }
+
+    .slider-dot.active {
+      background-color: #ffd966;
+      border-color: #ffd966;
+      width: 28px;
+      border-radius: 8px;
+    }
+
+    /* ===== ФИЛЬТРЫ «Найти по» ===== */
+    .filters {
+      width: calc(100% - 240px);
+      max-width: 1600px;
+      margin: 1.8rem auto 0;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      animation: filtersFadeIn 0.8s ease-out 0.4s both;
+    }
+
+    @keyframes filtersFadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .filters-label {
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: 0.3px;
+      margin-right: 0.4rem;
+      white-space: nowrap;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #872424;
+      color: #ffffff;
+      border: none;
+      border-radius: 30px;
+      padding: 0.55rem 1.3rem;
+      cursor: pointer;
+      font-family: 'Montserrat Alternates', sans-serif;
+      font-weight: 500;
+      font-size: 0.85rem;
+      letter-spacing: 0.2px;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Блик при наведении */
+    .filter-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 100%
+      );
+      transition: left 0.5s ease;
+    }
+
+    .filter-btn:hover::before { left: 100%; }
+
+    .filter-btn:hover {
+      background-color: #a52c2c;
+      transform: translateY(-2px);
+      box-shadow: 0 7px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* Активный фильтр */
+    .filter-btn.active {
+      background-color: #ffd966;
+      color: #691111;
+      box-shadow: 0 0 0 3px rgba(255, 215, 102, 0.25), 0 6px 16px rgba(0, 0, 0, 0.5);
+    }
+
+    .filter-btn.active:hover {
+      background-color: #ffe28a;
+      transform: translateY(-2px);
+    }
+
+    /* ===== КНОПКИ КАТЕГОРИЙ ===== */
+    .categories {
+      width: calc(100% - 240px);
+      max-width: 1600px;
+      margin: 1.8rem auto 0;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1rem;
+      animation: categoriesFadeIn 0.8s ease-out 0.5s both;
+    }
+
+    @keyframes categoriesFadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .category-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background-color: #A92323;
+      color: #ffffff;
+      border: none;
+      border-radius: 14px;
+      padding: 1rem 0.6rem;
+      cursor: pointer;
+      font-family: 'Montserrat Alternates', sans-serif;
+      font-weight: 500;
+      font-size: 0.8rem;
+      letter-spacing: 0.2px;
+      text-align: center;
+      transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .category-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(
+        120deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.18) 50%,
+        transparent 100%
+      );
+      transition: left 0.5s ease;
+    }
+
+    .category-btn:hover::before { left: 100%; }
+
+    .category-btn:hover {
+      background-color: #c92a2a;
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    .category-btn:active {
+      transform: translateY(-1px) scale(0.97);
+    }
+
+    .category-btn svg {
+      width: 34px;
+      height: 34px;
+      stroke: #ffffff;
+      stroke-width: 1.8;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.3s ease;
+      flex-shrink: 0;
+    }
+
+    .category-btn:hover svg {
+      transform: scale(1.12) rotate(-4deg);
+    }
+
+    .category-btn span { line-height: 1.2; }
+
+    /* ===== Адаптивность ===== */
+
+    @media (max-width: 1100px) {
+      .categories { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 900px) {
+      .header { padding: 0 1.5rem; height: 100px; }
+      .logo { height: 50px; }
+      .menu { gap: 1.2rem; }
+      .menu-item svg { width: 22px; height: 22px; }
+      .menu-item span { font-size: 0.7rem; }
+      .search-form input { width: 100px; }
+      .search-form input:focus { width: 140px; }
+
+      .slider { width: calc(100% - 80px); }
+
+      .hero-caption {
+        font-size: clamp(1.1rem, 2.6vw, 2rem);
+        max-width: 60%;
+        top: 16%;
+        right: 5%;
+      }
+
+      .slider-btn { width: 44px; height: 44px; }
+      .slider-btn svg { width: 20px; height: 20px; }
+
+      .filters {
+        width: calc(100% - 80px);
+        gap: 0.6rem;
+      }
+
+      .filters-label { font-size: 0.85rem; }
+      .filter-btn { padding: 0.5rem 1.1rem; font-size: 0.8rem; }
+
+      .categories {
+        width: calc(100% - 80px);
+        gap: 0.8rem;
+      }
+
+      .category-btn { padding: 0.85rem 0.5rem; font-size: 0.75rem; }
+      .category-btn svg { width: 30px; height: 30px; }
+    }
+
+    @media (max-width: 650px) {
+      .header {
+        height: auto;
+        min-height: 90px;
+        padding: 0.7rem 1rem;
+        flex-wrap: wrap;
+        row-gap: 0.5rem;
+        justify-content: center;
+      }
+      .logo { height: 42px; margin-right: auto; }
+      .menu {
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+      }
+      .menu-item svg { width: 20px; height: 20px; margin-bottom: 3px; }
+      .menu-item span { font-size: 0.62rem; }
+      .search-form { padding: 0.2rem 0.4rem 0.2rem 0.8rem; margin-left: 0; }
+      .search-form input { width: 80px; font-size: 0.78rem; padding: 0.35rem 0.2rem; }
+      .search-form input:focus { width: 110px; }
+      .search-btn svg { width: 17px; height: 17px; }
+
+      .hero { padding: 1rem 0; }
+
+      .slider { width: calc(100% - 24px); border-radius: 14px; }
+
+      .hero-caption {
+        position: static;
+        max-width: 100%;
+        text-align: center;
+        font-size: 1.15rem;
+        padding: 0 1rem 0.6rem;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        animation: captionFadeInMobile 0.8s ease-out 0.3s both;
+      }
+      @keyframes captionFadeInMobile {
+        from { opacity: 0; transform: translateY(-16px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+
+      .slider-btn { width: 38px; height: 38px; }
+      .slider-btn svg { width: 17px; height: 17px; }
+      .slider-btn.prev { left: 8px; }
+      .slider-btn.next { right: 8px; }
+
+      .slider-dots { bottom: 10px; gap: 6px; }
+      .slider-dot { width: 9px; height: 9px; }
+      .slider-dot.active { width: 20px; }
+
+      .filters {
+        width: calc(100% - 24px);
+        justify-content: center;
+        gap: 0.5rem;
+        margin-top: 1.2rem;
+      }
+      .filters-label {
+        width: 100%;
+        text-align: center;
+        margin-right: 0;
+        margin-bottom: 0.2rem;
+        font-size: 0.85rem;
+      }
+      .filter-btn { padding: 0.45rem 1rem; font-size: 0.75rem; }
+
+      .categories {
+        width: calc(100% - 24px);
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.6rem;
+        margin-top: 1.2rem;
+      }
+
+      .category-btn { padding: 0.7rem 0.4rem; font-size: 0.7rem; border-radius: 12px; }
+      .category-btn svg { width: 26px; height: 26px; }
+    }
+
+    @media (max-width: 420px) {
+      .header { padding: 0.6rem 0.8rem; }
+      .logo { height: 36px; }
+      .menu { gap: 0.5rem; }
+      .menu-item svg { width: 18px; height: 18px; }
+      .menu-item span { font-size: 0.58rem; }
+      .search-form input { width: 60px; }
+      .search-form input:focus { width: 90px; }
+
+      .hero-caption { font-size: 1rem; }
+
+      .filter-btn { padding: 0.4rem 0.8rem; font-size: 0.7rem; }
+
+      .category-btn { font-size: 0.65rem; padding: 0.6rem 0.3rem; }
+      .category-btn svg { width: 22px; height: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Шапка -->
+  <header class="header">
+    <a href="#" class="logo" aria-label="На главную">
+      <img src="Group 4.png" alt="АнимеКино логотип">
+    </a>
+
+    <nav class="menu" aria-label="Основная навигация">
+      <a href="#" class="menu-item" aria-label="Главная">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9.5L12 3l9 6.5" />
+          <path d="M5 10v9h14v-9" />
+          <path d="M9 21v-6h6v6" />
+        </svg>
+        <span>Главная</span>
+      </a>
+
+      <a href="#" class="menu-item" aria-label="Избранное">
+        <svg viewBox="0 0 24 24">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span>Избранное</span>
+      </a>
+
+      <form class="search-form" role="search">
+        <input type="search" placeholder="Поиск аниме..." aria-label="Поиск по сайту">
+        <button type="submit" class="search-btn" aria-label="Найти">
+          <svg viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+        </button>
+      </form>
+
+      <a href="#" class="menu-item" aria-label="Профиль">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+        </svg>
+        <span>Профиль</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- Первый экран -->
+  <section class="hero" aria-label="Первый экран">
+    <!-- Слайдер -->
+    <div class="slider" id="heroSlider">
+      <div class="slider-track" id="sliderTrack">
+        <div class="slide">
+          <img src="image 9.png" alt="Аниме-сцена 1">
+        </div>
+        <div class="slide">
+          <img src="image 9.png" alt="Аниме-сцена 2">
+        </div>
+        <div class="slide">
+          <img src="image 9.png" alt="Аниме-сцена 3">
+        </div>
+        <div class="slide">
+          <img src="image 9.png" alt="Аниме-сцена 4">
+        </div>
+      </div>
+
+      <p class="hero-caption">Смотри аниме бесплатно<br>в хорошем качестве!</p>
+
+      <button class="slider-btn prev" id="sliderPrev" aria-label="Предыдущий слайд">
+        <svg viewBox="0 0 24 24">
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      </button>
+      <button class="slider-btn next" id="sliderNext" aria-label="Следующий слайд">
+        <svg viewBox="0 0 24 24">
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
+
+      <div class="slider-dots" id="sliderDots"></div>
+    </div>
+
+    <!-- Фильтры «Найти по» -->
+    <div class="filters" role="group" aria-label="Фильтры поиска">
+      <span class="filters-label">Найти по</span>
+
+      <button class="filter-btn" type="button" data-filter="genre">
+        Жанру
+      </button>
+      <button class="filter-btn" type="button" data-filter="popularity">
+        Популярности
+      </button>
+      <button class="filter-btn" type="button" data-filter="studio">
+        Студии
+      </button>
+    </div>
+
+    <!-- Кнопки категорий -->
+    <div class="categories" role="group" aria-label="Категории">
+
+      <!-- Жанр: Ужас -->
+      <button class="category-btn" type="button" data-category="horror">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 2a7 7 0 0 0-7 7v9l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z" />
+          <circle cx="9" cy="10" r="1.2" fill="#ffffff" stroke="none" />
+          <circle cx="15" cy="10" r="1.2" fill="#ffffff" stroke="none" />
+          <path d="M9.5 14.5c1.5 1.2 3.5 1.2 5 0" />
+        </svg>
+        <span>Ужас</span>
+      </button>
+
+      <!-- Жанр: Романтика -->
+      <button class="category-btn" type="button" data-category="romance">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <span>Романтика</span>
+      </button>
+
+      <!-- Жанр: Детектив -->
+      <button class="category-btn" type="button" data-category="detective">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          <path d="M8 11h6" />
+          <path d="M11 8v6" />
+        </svg>
+        <span>Детектив</span>
+      </button>
+
+      <!-- Студия: Studio Mappa -->
+      <button class="category-btn" type="button" data-category="mappa">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 20V4l9 8 9-8v16" />
+          <path d="M3 20h18" />
+        </svg>
+        <span>Studio Mappa</span>
+      </button>
+
+      <!-- Студия: Studio Ghibli -->
+      <button class="category-btn" type="button" data-category="ghibli">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3c-2 3-5 4-5 8a5 5 0 0 0 10 0c0-4-3-5-5-8z" />
+          <path d="M9 16v4" />
+          <path d="M15 16v4" />
+          <path d="M12 18v2" />
+        </svg>
+        <span>Studio Ghibli</span>
+      </button>
+
+      <!-- Студия: Studio Wit -->
+      <button class="category-btn" type="button" data-category="wit">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 6l4 12 4-8 2 4 2-4 4 8 4-12" />
+        </svg>
+        <span>Studio Wit</span>
+      </button>
+
+    </div>
+  </section>
+
+  <script>
+    (function() {
+      /* ===== Меню ===== */
+      const menuItems = document.querySelectorAll('.menu-item');
+      menuItems.forEach(item => {
+        item.addEventListener('click', function(e) {
+          e.preventDefault();
+          this.style.transform = 'scale(0.92)';
+          setTimeout(() => { this.style.transform = ''; }, 150);
+        });
+      });
+
+      const logo = document.querySelector('.logo');
+      if (logo) {
+        logo.addEventListener('click', function(e) {
+          e.preventDefault();
+          this.style.transform = 'scale(0.95)';
+          setTimeout(() => { this.style.transform = ''; }, 150);
+        });
+      }
+
+      const searchForm = document.querySelector('.search-form');
+      if (searchForm) {
+        searchForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          const input = this.querySelector('input');
+          if (input.value.trim()) {
+            alert(`Вы ищете: "${input.value.trim()}"`);
+          } else {
+            alert('Введите поисковый запрос');
+          }
+        });
+      }
+
+      /* ===== Слайдер ===== */
+      const track = document.getElementById('sliderTrack');
+      const slides = track ? track.querySelectorAll('.slide') : [];
+      const prevBtn = document.getElementById('sliderPrev');
+      const nextBtn = document.getElementById('sliderNext');
+      const dotsContainer = document.getElementById('sliderDots');
+
+      let currentIndex = 0;
+      let autoplayTimer = null;
+      const AUTOPLAY_DELAY = 5000;
+
+      slides.forEach((_, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'slider-dot' + (i === 0 ? ' active' : '');
+        dot.setAttribute('aria-label', `Слайд ${i + 1}`);
+        dot.addEventListener('click', () => goToSlide(i));
+        dotsContainer.appendChild(dot);
+      });
+
+      const dots = dotsContainer.querySelectorAll('.slider-dot');
+
+      function goToSlide(index) {
+        if (index < 0) index = slides.length - 1;
+        if (index >= slides.length) index = 0;
+
+        currentIndex = index;
+        track.style.transform = `translateX(-${currentIndex * 100}%)`;
+
+        dots.forEach((dot, i) => {
+          dot.classList.toggle('active', i === currentIndex);
+        });
+      }
+
+      function nextSlide() { goToSlide(currentIndex + 1); }
+      function prevSlide() { goToSlide(currentIndex - 1); }
+
+      if (nextBtn) nextBtn.addEventListener('click', () => {
+        nextSlide();
+        resetAutoplay();
+      });
+      if (prevBtn) prevBtn.addEventListener('click', () => {
+        prevSlide();
+        resetAutoplay();
+      });
+
+      function startAutoplay() {
+        stopAutoplay();
+        autoplayTimer = setInterval(nextSlide, AUTOPLAY_DELAY);
+      }
+      function stopAutoplay() {
+        if (autoplayTimer) {
+          clearInterval(autoplayTimer);
+          autoplayTimer = null;
+        }
+      }
+      function resetAutoplay() {
+        stopAutoplay();
+        startAutoplay();
+      }
+
+      const sliderEl = document.getElementById('heroSlider');
+      if (sliderEl) {
+        sliderEl.addEventListener('mouseenter', stopAutoplay);
+        sliderEl.addEventListener('mouseleave', startAutoplay);
+      }
+
+      let touchStartX = 0;
+      let touchEndX = 0;
+      const SWIPE_THRESHOLD = 50;
+
+      if (track) {
+        track.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        track.addEventListener('touchend', (e) => {
+          touchEndX = e.changedTouches[0].screenX;
+          const diff = touchStartX - touchEndX;
+          if (Math.abs(diff) > SWIPE_THRESHOLD) {
+            if (diff > 0) nextSlide();
+            else prevSlide();
+            resetAutoplay();
+          }
+        }, { passive: true });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { nextSlide(); resetAutoplay(); }
+        if (e.key === 'ArrowLeft')  { prevSlide(); resetAutoplay(); }
+      });
+
+      startAutoplay();
+
+      /* ===== Фильтры «Найти по» ===== */
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          // Снимаем активность с остальных
+          filterBtns.forEach(b => b.classList.remove('active'));
+          // Делаем нажатый активным
+          this.classList.add('active');
+
+          console.log('Выбран фильтр:', this.dataset.filter, '—', this.textContent.trim());
+          // Здесь позже можно добавить сортировку/фильтрацию
+        });
+      });
+
+      /* ===== Кнопки категорий ===== */
+      const categoryBtns = document.querySelectorAll('.category-btn');
+      categoryBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          this.style.transform = 'scale(0.95)';
+          setTimeout(() => { this.style.transform = ''; }, 150);
+
+          const category = this.dataset.category;
+          console.log('Выбрана категория:', category);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
